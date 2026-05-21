@@ -31,6 +31,132 @@ run `python capture.py --red=myTeam` to test your team as Red
 
 run `python capture.py --help` to see other options
 
+## 현재 프로젝트 실행 가이드
+
+최종 제출 대상은 루트의 `myTeam.py`입니다. `createTeam()`의 기본값은 `AdaptiveAgent` 두 명이며, 지금까지 구현한 상대 적응형 전략, 수비 추론, tactical safety, endgame policy는 모두 `myTeam.py` 안에 들어 있습니다.
+
+`agents.md`와 `ADAPTIVEAGENTPLAN.md`는 개발 지침과 단계별 구현 기록입니다. `run_league.py`, `analyze_replays.py`, `frozenTeams/`, `tune_weights.py`는 로컬 검증용 도구이며 과제 제출 파일은 아닙니다.
+
+### 1. 기본 문법 검사
+
+코드를 수정한 뒤 가장 먼저 실행합니다.
+
+```bash
+python3 -m py_compile myTeam.py
+```
+
+### 2. 단일 경기 실행
+
+그래픽으로 움직임을 보려면 `--frameTime`을 줍니다.
+
+```bash
+python3 capture.py -r myTeam -b baselineTeam --frameTime 0.2
+```
+
+빠르게 결과만 보려면 quiet mode를 사용합니다.
+
+```bash
+python3 capture.py -r myTeam -b baselineTeam -q
+python3 capture.py -r baselineTeam -b myTeam -q
+```
+
+여러 판을 한 번에 돌릴 수도 있습니다.
+
+```bash
+python3 capture.py -r myTeam -b baselineTeam -q -n 10
+python3 capture.py -r baselineTeam -b myTeam -q -n 10
+```
+
+### 3. Autograder 검증
+
+baseline qualification 확인용입니다.
+
+```bash
+python3 autograder.py -q
+```
+
+최근 검증 기준으로 `myTeam.py`는 baseline 상대로 `20/20`을 달성했습니다.
+
+### 4. Frozen Opponent 리그 실행
+
+`frozenTeams/`에는 baseline, balanced, pressure, hard defense, capsule rush, food rush, passive stall, ambush defender 계열의 독립 검증 상대가 들어 있습니다.
+
+기본 layout에서 red/blue 양방향 단판 리그:
+
+```bash
+python3 run_league.py --games 1 --time 700 --layouts defaultCapture --roles both --fix-seed
+```
+
+여러 layout 샘플 검증:
+
+```bash
+python3 run_league.py --games 1 --time 700 --layouts defaultCapture,RANDOM1,RANDOM2 --roles both --fix-seed
+```
+
+특정 상대만 골라서 검증:
+
+```bash
+python3 run_league.py --opponents frozenTeams/frozen_pressure,frozenTeams/frozen_capsule_rush --games 3 --time 700 --layouts defaultCapture --roles both --fix-seed
+```
+
+결과 파일을 남기려면 `--jsonl`, `--csv`를 지정합니다.
+
+```bash
+python3 run_league.py --games 3 --time 700 --layouts defaultCapture,RANDOM1,RANDOM2 --roles both --jsonl league_results.jsonl --csv league_results.csv
+```
+
+기본적으로 `run_league.py`는 새로 생성된 replay를 지웁니다. replay를 남기고 싶으면 `--keep-replays`를 추가합니다.
+
+### 5. Replay 생성과 분석
+
+특정 경기를 기록하려면 `capture.py`에 `--record`를 붙입니다.
+
+```bash
+python3 capture.py -r myTeam -b frozenTeams/frozen_pressure --red-name myTeam --blue-name frozen_pressure -q -i 700 -f --record
+```
+
+생성된 replay를 분석합니다.
+
+```bash
+python3 analyze_replays.py 'replay/*.replay' --team myTeam --jsonl replay_analysis.jsonl --csv replay_analysis.csv
+```
+
+분석기는 food/capsule 획득, death, carrying death, border loop, defense tracking 실패, low food pressure 같은 원인 label을 출력합니다.
+
+기록된 경기를 다시 보려면 다음처럼 실행합니다.
+
+```bash
+python3 capture.py --replay replay/<파일명>.replay --frameTime 0.2
+```
+
+### 6. Weight 튜닝 실험
+
+`tune_weights.py`는 여러 weight 조합을 자동 실험해 `_tuneTeam.py`, `tuning_results.jsonl`, `tuning_best.json`을 생성합니다. 이 파일들은 로컬 실험 산출물이므로 `.gitignore`에 포함되어 있습니다.
+
+짧은 실험:
+
+```bash
+python3 tune_weights.py --minutes 5 --quick-games 1 --layouts defaultCapture
+```
+
+여러 layout을 포함한 실험:
+
+```bash
+python3 tune_weights.py --minutes 30 --quick-games 1 --layouts defaultCapture,RANDOM1,RANDOM2
+```
+
+튜닝 결과를 그대로 제출하지 말고, 좋은 값이 확인되면 `myTeam.py` 내부 상수에 직접 반영한 뒤 다시 autograder와 리그 검증을 실행합니다.
+
+### 7. 제출 전 체크리스트
+
+```bash
+python3 -m py_compile myTeam.py
+python3 autograder.py -q
+python3 run_league.py --games 1 --time 700 --layouts defaultCapture --roles both --fix-seed
+```
+
+제출 또는 대회용 핵심 파일은 `myTeam.py`입니다. GitHub에는 검증 도구와 문서를 같이 올릴 수 있지만, replay, cache, tuning 결과, PDF 원본, 임시 팀 파일은 `.gitignore`로 제외합니다.
+
 
 ### Longer Version:
 

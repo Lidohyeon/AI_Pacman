@@ -1,0 +1,59 @@
+# Python cache / bytecode
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# Local virtual environments and package metadata
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+
+# Test, lint, and coverage cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Pacman replay and runtime artifacts
+replay/
+*.replay
+score
+
+# Experiment / league / tuning outputs
+league_results.csv
+league_results.jsonl
+*.csv
+*.jsonl
+tuning_best.json
+tuning_results.jsonl
+tuning_*.json
+
+# Temporary generated team variants
+_tuneTeam.py
+myTeam_v*.py
+
+# Course handout / local-only documents
+Project 3 Instruction-1.pdf
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+
+# Archives and logs
+*.zip
+*.tar
+*.tar.gz
+*.log
